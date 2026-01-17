@@ -1,4 +1,3 @@
-                    //with tags
 import { test, expect } from '@playwright/test';
 import { GooglePage } from '../pages/google.page';
 
