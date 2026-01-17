@@ -1,10 +1,12 @@
-import { Page } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 
 export class GooglePage {
   readonly page: Page;
+  readonly searchBox: Locator;
 
   constructor(page: Page) {
     this.page = page;
+    this.searchBox = page.locator('textarea[name="q"]');
   }
   //page navigation
   async openGoogle() {
@@ -70,50 +72,33 @@ async pressEnterWithoutSearch() {
   await this.page.keyboard.press('Enter');
 }
 
+
+async performAdvancedUserActions() {
+  // Ensure search box is visible first
+  await this.searchBox.waitFor({ state: 'visible' });
+
+  // Hover
+  await this.searchBox.hover();
+
+  // Type text
+  await this.searchBox.fill('Playwright advanced actions');
+
+  // Small wait (important for WebKit)
+  await this.page.waitForTimeout(500);
+
+  // Clear input
+  await this.searchBox.clear();
+
+  // Type again
+  await this.searchBox.fill('Playwright automation');
+
+  // Scroll page
+  await this.page.mouse.wheel(0, 500);
+
+  // Reload page
+  await this.page.reload();
+
+  // Wait after reload
+  await this.searchBox.waitFor({ state: 'visible' });
 }
-
-
-
-
-               //import { Page } from '@playwright/test'; 
-//We are borrowing Playwright’s Page object
-//Page = browser tab
-//Anything we do on a website (click, type, open URL) happens on Page
-//Think of Page like:
-//“One Chrome tab controlled by automation”
-
-                  //export class GooglePage {
-//We are creating a class named GooglePage
-//This class represents one web page
-//👉 Manual tester thinking:
-//“This file is for Google page actions only
-//export means: Other files (tests) can use this class
-
-                //readonly page: Page;
-//We are creating a variable called page
-//Its type is Page (Playwright browser tab)
-//readonly means: Once assigned, it cannot be changed accidentally
-//👉 In simple words: “This class will always work with the same browser tab”
-
-/*
-  constructor(page: Page) {
-    this.page = page;
-  }
-    */
-
-
-//constructor runs automatically when this class is used
-//We are receiving the browser tab from the test
-//this.page = page means: Save the browser tab inside this class
-//👉 Manual analogy: “Test gives me the browser, I store it and use it”
-
-/*
-  async openGoogle() {
-    await this.page.goto('https://www.google.com');
-  }
-
-  async verifyTitle() {
-    await this.page.waitForLoadState('domcontentloaded');
-  }
-}
-*/
+}              
